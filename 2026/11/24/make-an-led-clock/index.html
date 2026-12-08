@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta http-equiv="content-type" content="text/html; charset=utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport"><meta content="yes" name="apple-mobile-web-app-capable"><meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"><meta content="telephone=no" name="format-detection"><meta name="description" content="chen wen jun's blog"><meta name="baidu-site-verification" content="no5dkv1A7T"><title>做一个 led 时钟 | EL PSY CONGROO</title><script>// 首屏渲染前把皮肤写到 <html data-skin>, 避免切换闪烁
+// data-skin-mode 记录用户选择(含 random), data-skin 始终是实际生效的皮肤
+(function() {
+  var SKINS = ['tech', 'dopamine', '3d', 'girl', 'classic'];
+
+  // 随机模式: 一个自然日只抽一次, 当天内始终复用已抽到的主题
+  function dailyRandomSkin() {
+    var pick = function() { return SKINS[Math.floor(Math.random() * SKINS.length)]; };
+    var now = new Date();
+    var today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+    try {
+      var saved = (localStorage.getItem('aurora-random-skin') || '').split('|');
+      if (saved[0] === today && SKINS.indexOf(saved[1]) !== -1) return saved[1];
+      var skin = pick();
+      localStorage.setItem('aurora-random-skin', today + '|' + skin);
+      return skin;
+    } catch (e) {
+      return pick();
+    }
+  }
+  window.auroraDailyRandomSkin = dailyRandomSkin;
+
+  var mode = 'random';
+  try {
+    var saved = localStorage.getItem('aurora-skin');
+    if (saved && (saved === 'random' || SKINS.indexOf(saved) !== -1)) {
+      mode = saved;
+    } else {
+      localStorage.setItem('aurora-skin', 'random');
+    }
+  } catch (e) {}
+  var skin = mode === 'random' ? dailyRandomSkin() : mode;
+  document.documentElement.setAttribute('data-skin', skin);
+  document.documentElement.setAttribute('data-skin-mode', mode);
+})();</script><script>// 刷新页面时回到顶部, 避免浏览器恢复刷新前的滚动位置(带锚点的链接除外)
+(function() {
+  var isReload = false;
+  try {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    isReload = nav ? nav.type === 'reload' : !!(performance.navigation && performance.navigation.type === 1);
+  } catch (e) {}
+  if (!isReload || window.location.hash) return;
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('DOMContentLoaded', function() { window.scrollTo(0, 0); });
+  window.addEventListener('load', function() { window.scrollTo(0, 0); });
+})();</script><link rel="stylesheet" type="text/css" href="//cdnjs.cloudflare.com/ajax/libs/normalize/4.2.0/normalize.min.css"><link rel="stylesheet" type="text/css" href="//cdnjs.cloudflare.com/ajax/libs/pure/0.6.0/pure-min.css"><link rel="stylesheet" type="text/css" href="//cdnjs.cloudflare.com/ajax/libs/pure/0.6.0/grids-responsive-min.css"><link rel="stylesheet" type="text/css" href="/css/style.css?v=0.0.0"><link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css"><script type="text/javascript" src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.0.0/jquery.min.js"></script><link rel="Shortcut Icon" type="image/x-icon" href="/favicon.ico"><script type="text/javascript" src="/js/main.js"></script><script type="text/javascript" src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.6.0/highlight.min.js"></script><link rel="stylesheet" type="text/css" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.6.0/styles/default.min.css"><script type="text/javascript" src="/js/post.js"></script><meta name="generator" content="Hexo 6.3.0"></head><body class="layout-post"></body><div class="theme-switcher"><button class="theme-switcher__trigger" type="button" aria-haspopup="true" aria-expanded="false"><span class="theme-switcher__swatch theme-switcher__swatch--tech"></span></button><div class="theme-switcher__menu" role="menu"><button class="theme-switcher__item" type="button" role="menuitem" data-skin="random" title="随机"><span class="theme-switcher__swatch theme-switcher__swatch--random"></span><i class="fa fa-check"></i></button><button class="theme-switcher__item" type="button" role="menuitem" data-skin="tech" title="科技感"><span class="theme-switcher__swatch theme-switcher__swatch--tech"></span><i class="fa fa-check"></i></button><button class="theme-switcher__item" type="button" role="menuitem" data-skin="dopamine" title="多巴胺"><span class="theme-switcher__swatch theme-switcher__swatch--dopamine"></span><i class="fa fa-check"></i></button><button class="theme-switcher__item" type="button" role="menuitem" data-skin="3d" title="3D 立体"><span class="theme-switcher__swatch theme-switcher__swatch--3d"></span><i class="fa fa-check"></i></button><button class="theme-switcher__item" type="button" role="menuitem" data-skin="girl" title="少女"><span class="theme-switcher__swatch theme-switcher__swatch--girl"></span><i class="fa fa-check"></i></button><button class="theme-switcher__item" type="button" role="menuitem" data-skin="classic" title="经典"><span class="theme-switcher__swatch theme-switcher__swatch--classic"></span><i class="fa fa-check"></i></button></div></div><div id="header"><div class="body_container"><div id="nav-menu"><a class="current" href="/."> 主页</a><a href="/archives/"> 归档</a><a target="_blank" rel="noopener" href="https://next.yo-cwj.com"> 项目</a><a href="/about/"> 关于</a></div><div class="site-name"><img class="avatar" src="/./img/avatar.png"><br><h1 class="hidden">做一个 led 时钟</h1><a id="logo" href="/.">EL PSY CONGROO</a><p class="description">陈文俊的博客</p><p class="links"><a target="_blank" rel="noopener" href="https://segmentfault.com/u/xpang"><img src="/./img/sf.ico"></a><a target="_blank" rel="noopener" href="https://github.com/cwj0417"><img src="/./img/github.png"></a><a target="_blank" rel="noopener" href="https://dribbble.com/fjonas"><img src="/./img/dribbble.ico"></a><a target="_blank" rel="noopener" href="https://weibo.com/2719310113"><img src="/./img/weibo.ico"></a></p></div><div class="header-search"></div></div></div><div class="body_container"><div class="pure-g" id="layout"><div class="pure-u-1-4 hidden_mid_and_down"><div id="sidebar"><div class="widget"><div class="search-form"><input id="local-search-input" placeholder="搜索内容或标题" type="text" name="q" results="0"/><div id="local-search-result"></div></div></div><div class="widget"><div class="widget-title"><i class="fa fa-paperclip"> </i>标签</div><div class="tagcloud"><a href="/tags/%E5%85%A5%E9%97%A8/" style="font-size: 12px;">入门</a> <a href="/tags/webpack/" style="font-size: 12px;">webpack</a> <a href="/tags/vue/" style="font-size: 11.91px;">vue</a> <a href="/tags/javascript/" style="font-size: 11.82px;">javascript</a> <a href="/tags/%E7%BF%BB%E8%AF%91/" style="font-size: 11.73px;">翻译</a> <a href="/tags/%E6%B7%B1%E5%85%A5es6/" style="font-size: 11.64px;">深入es6</a> <a href="/tags/vue%E6%BA%90%E7%A0%81/" style="font-size: 11.55px;">vue源码</a> <a href="/tags/%E5%BA%94%E7%94%A8/" style="font-size: 11.45px;">应用</a> <a href="/tags/%E5%88%86%E6%9E%90/" style="font-size: 11.45px;">分析</a> <a href="/tags/ai/" style="font-size: 11.36px;">ai</a> <a href="/tags/haha/" style="font-size: 11.36px;">haha</a> <a href="/tags/%E5%BF%83%E7%90%86%E5%AD%A6/" style="font-size: 11.36px;">心理学</a> <a href="/tags/electron/" style="font-size: 11.36px;">electron</a> <a href="/tags/react/" style="font-size: 11.27px;">react</a> <a href="/tags/%E4%BA%BA%E6%A0%BC%E5%BF%83%E7%90%86%E5%AD%A6/" style="font-size: 11.18px;">人格心理学</a> <a href="/tags/%E5%8D%9A%E5%AE%A2%E8%A3%85%E9%A5%B0/" style="font-size: 11.18px;">博客装饰</a> <a href="/tags/%E9%81%93%E5%BE%B7%E6%83%85%E6%93%8D%E8%AE%BA/" style="font-size: 11.18px;">道德情操论</a> <a href="/tags/%E4%BB%A3%E7%A0%81%E7%BB%84%E7%BB%87/" style="font-size: 11.09px;">代码组织</a> <a href="/tags/%E8%A7%A3%E9%87%8A%E8%84%91/" style="font-size: 11.09px;">解释脑</a> <a href="/tags/%E8%B5%84%E6%9C%AC%E8%AE%BA/" style="font-size: 11.09px;">资本论</a> <a href="/tags/angular/" style="font-size: 11px;">angular</a> <a href="/tags/d3/" style="font-size: 11px;">d3</a> <a href="/tags/%E5%B0%8F%E7%A8%8B%E5%BA%8F/" style="font-size: 11px;">小程序</a> <a href="/tags/hama/" style="font-size: 11px;">hama</a></div></div><div class="widget"><div class="widget-title"><i class="fa fa-commenting-o"> </i>最近评论</div><div class="epcRecentComments" id="cyReping" role="cylabs" data-use="reping"></div></div><div class="widget"><div class="widget-title"><i class="fa fa-external-link"> </i>友情链接</div><div class="links"><a href="https://blog.csdn.net/u010416101" title="sean(大数据专家, 人工智能专家)" target="_blank">sean(大数据专家, 人工智能专家)</a><a href="https://blog.csdn.net/u012373815" title="abel(大数据专家, 人工智能专家)" target="_blank">abel(大数据专家, 人工智能专家)</a><a href="https://di1shuai.com/" title="bruce(大数据专家, 人工智能专家)" target="_blank">bruce(大数据专家, 人工智能专家)</a><a href="https://www.cnblogs.com/linxiyue/" title="邓雪(全栈开发专家)" target="_blank">邓雪(全栈开发专家)</a><a href="https://www.xilanhua-c7.top/" title="赵吉(后现代浪漫主义诗人)" target="_blank">赵吉(后现代浪漫主义诗人)</a><a href="https://blog.csdn.net/weixin_40413961" title="98年新栋(首席实习生)" target="_blank">98年新栋(首席实习生)</a></div></div></div></div><div class="pure-u-1 pure-u-md-3-4"><div class="content_container"><div class="post"><h1 class="post-title">做一个 led 时钟</h1><div class="post-meta">Nov 24, 2026<span> | </span><span class="category"><a href="/categories/%E5%B7%A5%E4%BD%9C%E7%AC%94%E8%AE%B0/">工作笔记</a></span><script src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" async></script><span id="busuanzi_container_page_pv"> | <span id="busuanzi_value_page_pv"></span><span> 次阅读</span></span></div><div class="post-content"><p>前阵因为想把 mba 带出门, 买材料换了下屏幕. 然后 pdd 上被推了个二手 led, 于是做了个时钟, 现在做完暂时不弄, 记录下经验.</p>
+<span id="more"></span>
+
+<h2 id="功能"><a href="#功能" class="headerlink" title="功能"></a>功能</h2><p>做这件事情<strong>最吸引我的特点是自定义</strong>, 在做时钟的过程中看到有很多类型的成品, 在可以自定义的面前都完全吸引不了我.<br>时钟现在挂载房间墙上, 介绍下他目前的形态:</p>
+<ul>
+<li>展示时间, 温度, 湿度, 气压.</li>
+<li>多个带动画的主题, 可自动切换</li>
+<li>睡觉起床自动开关, 睡前提醒, 起床爆闪</li>
+<li>人体检测: 离开关屏, 睡前提醒移动&#x2F;静止的动画互动</li>
+<li>手机控制与设置</li>
+<li>手机作为手柄的多人游戏</li>
+<li>ota升级, 有新的想法只要打打字就能上墙不需要动线.</li>
+</ul>
+<h2 id="材料"><a href="#材料" class="headerlink" title="材料"></a>材料</h2><ul>
+<li>开发板, 我选了esp32-s3-n16r8, 不焊排针的21块.<br>比下的优点是有 wifi, <strong>访问网络是个巨大的优势, 不光校准时间, 看天气预报, 还可以做 web 容器来远程改配置, ota 升级, 多设备打通等</strong>.<br>往上比树莓派, 除了价格, 还有开机快的优势, n16r8 完成我现在的需求完全足够. (我的需求里还带着很多动效)</li>
+<li>led 点阵屏, 需要是 hub75e 接口的, 一定要确定16扫或32扫的, 64扫的 esp32 带不起. 我买了个 p2.5, 64*128的二手屏40不到.<br>led 还有个坑点, 灯珠同型号的还有不匹配的, 只能确定是共阳, 不能确定 rgb 顺序, 我买了一百个灯珠结果接不上才发现这个坑的.</li>
+<li>aht20 + bmp280 芯片, 这个是合体芯片, 只要5块钱不到. 温度误差0.3度, 湿度2%, 气压0.12h帕. 没单独芯片那么准, 但是便宜, 接口少, 省心.</li>
+<li>ld2410c, 人体检测模块, 这个花了14多.</li>
+<li>杜邦线买了100条母对母的, 6块钱. 我有别的场景需要1转2的杜邦线, 那个要1块钱一根实在没必要买, 自己做就好了.</li>
+<li>5v4a以上的电源. 我买的是10a的, 14块. 其实买个4块钱的多输出电源模块就好了.<br>当时不懂, 因为 led 屏卖家送了 vh4 的电线, 我就照着这条路走了, 其实不必要, 用杜邦线接电源模块, 电源模块接 dc 电源就好了, 电源模块还能给更多元件供电.</li>
+</ul>
+<p>另外 optional 的是焊台, 因为买不焊排针的元件能剩1块钱, led 灯珠砸掉了也能自己焊上.</p>
+<h2 id="安装"><a href="#安装" class="headerlink" title="安装"></a>安装</h2><p>集齐材料后, 只要完成安装就能正常使用了.</p>
+<h3 id="程序开发"><a href="#程序开发" class="headerlink" title="程序开发"></a>程序开发</h3><p>第一步是程序开发, 因为开发板的 gpio 接什么线是写在代码里的, 在接多个元件的时候, 也能在代码里安排好接口.<br>代码语言是 c++, 框架用的 arduino, 烧录用的 platformIO. **当然几乎全程不用看代码, 这是我游戏外挂后第二个不懂语言的项目. **</p>
+<p>在这些小功能上, ai 已经实现了技术平权, 免费的桌面 agent 的免费额度都远远用不掉的程度.<br>在一些情况下, 甚至我说什么界面卡了, 他也能自己一路 debug.<br>也有一些情况比较反复, 比如时钟的主题开发, 我指导他写一个本地模拟器, 好让他自己 evaluate 来 react, 当然随着 llm 和 agent 的迭代, 我相信他以后自己会这么做.<br>当然, 除了重复返工单个问题外, ai 还有个麻烦的是幻觉. <strong>毫无疑问幻觉还是有的, 但可以通过仔细问他原因, 并进行一些验证来消除. 这样自己也能学到一些东西</strong>.<br>我在调试功率的时候, ai 对功率的判断是错的, 甚至指导买杜邦线的时候公母说错了, 甚至我质疑的时候他还坚持, 在反复质疑下才纠正了.</p>
+<h3 id="信号线路"><a href="#信号线路" class="headerlink" title="信号线路"></a>信号线路</h3><p>因为我买的开发板是2.54mm排针的, 对接的元件也会选同样接口的, 然后用母对母的杜邦线接起来就可以了.<br>杜邦线是5个一组连起来的, 可以根据需求撕开一点, 或者完全撕开.<br>接线的方式按照 ai 提示接就可以了, 尽量要接对, 不行的话 ai 也会 debug 告诉你哪里不对的.</p>
+<h3 id="电源线路"><a href="#电源线路" class="headerlink" title="电源线路"></a>电源线路</h3><p>上面说的信号线路是 gpio, 另外有几根杜邦线接的是电源.<br>对新手来说, 一开始是不太能理解 gpio 和电源的意义的, 看起来就是”照着印丝接”就行了.<br>但是<strong>电源线接错导致的情况比较严重, 因为我一次接反了 vcc 和 gnd, 主板和元件都烧出焦味了, 最后烧坏一个 oled 屏幕</strong>, 好在主板比较耐烧没坏.</p>
+<p>接下来正式开始说电源线路.<br>每个元件, 包括主板, 都有2条电源线路, 分别是 vcc 进和 gnd 出.<br>gnd就是地板的意思, 所有gnd都去接地就可以, 主板上有几个 gnd 接口, gnd 之间都是联通的, 最后把任意一根 gnd 接到电源的黑线就可以了. 如果是插 typec 的, 就不用主动接, typec 已经处理了.<br>vcc 不太一样, 需要看用电元件的输入电压, 我接触到现在只有 5v 和 3.3v 两种, 必须根据元件需要的电压来接入.<br>那么如何获得不同大小的电压呢, 电源一般提供 5v 的电压, 主板在接受了 5v 的电压后, 有几个 3v 的输出口, 可以给元件供电.<br>主板上是没有 5v 输出的, 但是有一个 5v 输入口, 可以不插 typec, 用杜邦线接入这个 5v 作为主板供电, 这个场景需要自己把主板上的 gnd 接到电源的黑线上.<br>如果希望主板这个口输入 5v, 可以把板子上的 in-out 的2个点短接, 我手比较笨, 就把 5v 用电器直接接插座电源了.<br>同样电压的输入是可以接在一起并联的, 只要电源提供的功率和电线粗细足够支持所有用电器. (初中知识)</p>
+<h3 id="焊接相关经验"><a href="#焊接相关经验" class="headerlink" title="焊接相关经验"></a>焊接相关经验</h3><p>运气好的话, 这个章节是不需要看的, 也不需要买电烙铁和热风枪.</p>
+<p>先说下杜邦线, 杜邦线插好以后黑色塑料是可以动的, 拿着线往上顶一下, 就牢了.</p>
+<p>然后重点说焊接, 是需要学习一小阵的.<br>焊接的原理很简单, 电烙铁融化锡, 锡冷却定型就让2个东西粘起来并通电通信号了.<br>实际操作比”以为”得要复杂一些, 我只能记录一些我得到的经验.</p>
+<ul>
+<li>工具是重要的, 烙铁头没维护好氧化多, 或者没传到热量, 导致不能化锡, 要把工具先搞好, 尖尖不能化锡就用刀型的头.</li>
+<li>不是锡融化了就可以, 为了让锡流进排针与焊盘的缝隙, 需要对焊盘加热的, 不然锡流到缝隙口就凝固了.</li>
+<li>需要把锡弄成水滴, 而不是泥巴, 泥巴状的就虚焊了. 搞笑的是, 我的温湿度传感器虚焊, 用软件兼容, 之后焊实了以后耗电变多了, 哈哈.</li>
+</ul>
+<p>在开发的时候, 我的 led 屏幕一直竖放着, 一次我拉到排线摔了下, 掉了15颗灯珠.<br>焊盘的4个脚太小了, 最后买了热风枪, 焊得异常顺利, 难度很低, 分2个步骤.</p>
+<ul>
+<li>灯珠是有方向的, 4个脚分别是电源, rgb 等. 可以肉眼仔细看灯珠里面电线排布, 不是对称的, 所以可以仔细分辨灯珠方向的.</li>
+<li>焊灯珠很简单: 焊盘上涂助焊膏把灯珠放好, 热风枪开了290度吹了一会就好了, 会自己定位, 热风枪也没用 3mm, 就用自带的8mm完全没问题.</li>
+</ul>
+<p>另外有个问题, 因为设备是常开的, esp 板子和墨水屏驱动板上都有通电灯, 这次我换了 3mm 头, 用320度吹, 失败了.<br>但是装回设备后发现灯珠也不亮了, 于是尝试用镊子破坏 led, <strong>结果反而把灯珠取下来了</strong>, 不影响设备运行, 还减了点功耗.<br>所以有类似情况, 直接用镊子夹着 led 灯珠, 硬拔下来就可以了. esp 的和墨水屏驱动板的都可以拔.</p>
+<h3 id="烧录与ota"><a href="#烧录与ota" class="headerlink" title="烧录与ota"></a>烧录与ota</h3><p>每次烧录需要把电源拔了插到自己电脑上, 这个过程里涉及到”主板断信号”与”led电源是否切断”的顺序, 并且上下电还不是对称的.</p>
+<p>于是我才想到, 主板连着 wifi, 可以用 ota 更新.<br>在 ota 的方式里, 我选择了 ArduinoOTA, 还是由程序发起, 直接通过设备 url 来更新到设备.<br>现在现在只是自用, 如果做产品, 把固件发布到 web 上, 把 web 的 url 写到设备的固件里, 由设备发起 ota 更新.<br>这样做就可以把固件分发给所有使用这个固件的用户, 还可以做身份认证来实现更多付费相关功能.<br>复杂度也不是很高, 弄个 web 服务, 再加个介绍页面, 版本控制就可以. 但自用来说还是电脑直接通过设备 url 推最方便.</p>
+<p>这样更新固件的时候就不用考虑 led 上下电的问题了, 但总有”拔插座”的场景, 后来有进一步的解决方案, 写在”功耗”章节里.</p>
+<h3 id="小游戏"><a href="#小游戏" class="headerlink" title="小游戏"></a>小游戏</h3><p>不知道为什么有一天早上梦到贪吃蛇游戏, 于是做了一下游戏.<br>游戏系统的设计是要根据场景来的, 我选择了主板建立 ws 来供多人游戏, 手机的配置页面就可以创建和加入房间.<br>因为手机屏幕是平的, 玩游戏的时候眼睛又不看着手机, 这种场景下, 我想过用陀螺仪, 但卡在 https 上.<br>后来做了2048和沙狐球的游戏, 发现每个游戏适合不同的手柄, 为每个游戏弄了不同的操作方案.</p>
+<h3 id="上墙方案与材料"><a href="#上墙方案与材料" class="headerlink" title="上墙方案与材料"></a>上墙方案与材料</h3><p>因为背后有很多杜邦线, 我不怕弄坏, 想着就这么放桌上, 结果摔坏了 led 灯头.<br>最后用 m4 磁铁 + 粘纸铁板, 上到墙上了. 其实4个磁铁就够上了, 我还是买了一包, 装满了10个怕掉下来.<br>杜邦线也是用力随意弯了. 因为 ota 的关系, 正常情况下是不需要动他了.<br>之后把防尘做一下应该就好了, 方案还没想好, 因为家庭条件关系, 暂时不打算搞 3d 打印.</p>
+<h2 id="另外一个日历"><a href="#另外一个日历" class="headerlink" title="另外一个日历"></a>另外一个日历</h2><p>后来在 pdd 的推送下, 我又买了个水墨屏和一个小的 oled 屏幕.<br>水墨屏的特点是断电也能维持画面, 所以每天只在刷新的时候用电, 也是可以忽略不计了.<br>水墨屏我用来展示日历+天气预报. 这是常用的功能, 就不用打开手机了, 日历也能对”现在是出于当月的百分之几”有知觉.<br>oled 屏幕展示了下时间温湿度, 多个看时间的地方.</p>
+<p>其实这些东西已经不太需要了, 我其实还买了个触摸屏接在 led 那块开发板上用来控制 led 配置, 装好以后觉得太费电也没真实需求场景, 在画蛇添足所以拆了.<br>总的来说单片机的玩法差不多就这样了, 再进一步可能要自己把功能焊到一个 pcb 上, 或者 3d 打印壳子, 但 3d 打印机不能放卧室, 条件不允许也就罢了.</p>
+<h2 id="功耗"><a href="#功耗" class="headerlink" title="功耗"></a>功耗</h2><p>因为这个东西得长期开, 再加上没有工作的我, 花了一些精力测试了原先和程序消耗的功率.</p>
+<h3 id="功耗测试"><a href="#功耗测试" class="headerlink" title="功耗测试"></a>功耗测试</h3><p>花了很多精力尽量测试每个地方的功耗, 因为测量工具误差, 元件耗电本来就小, 以及软硬件之间的互相影响, 结果不是非常精确.</p>
+<p>led 待机1.2w, 不能通过软件关, 只能外接硬件再通过软件控制, 但效果是直接插拔, 对 led 来说有上下电风险.<br>只有白字的比动画的关屏状态差0.1w(板子更新耗电), 最低亮度差0.2w(点亮的灯多).</p>
+<p>esp 工作0.5w, 温度湿度气压传感器攻略很低测不出.</p>
+<p>人体检测模块0.5w, 想检测无人关闭屏幕的, 结果屏幕待机关不了, 只能减少0.1w的无人时功耗, 倒增加了0.5w常开功耗.</p>
+<p>因为后面的”oled+墨水屏”项目功率很低, 所以细究了下攻略消耗.</p>
+<ul>
+<li>尝试 esp 降频, 功耗没什么变化.</li>
+<li>esp 空转节省, 通过sleep5毫秒, 几乎不影响业务. 可以节省0.3w左右, 不sleep的情况下每秒空转几百万次, 现在只转200次, 对人来说毫无感觉的.</li>
+<li>wifi需要设置modem sleep, 几乎不影响业务, 原理差不多, 设置在 ota 时候关闭就可以, 网页设置卡0.2秒影响不大, 但功耗差0.8.</li>
+</ul>
+<p>在 cpu 防空转 + wifi sleep 后, oled + 墨水屏的功耗从1w变到已经测不出了(测到0). <strong>这种不影响业务, 节省大部分开销的细节优化, 如果在工作里就觉得很有成就感了</strong>.</p>
+<h3 id="增加mos开关"><a href="#增加mos开关" class="headerlink" title="增加mos开关"></a>增加mos开关</h3><p>但是屏幕待机1.2w和人体检测0.5w仍然让人不适. 睡觉时间的2w功耗可以降成0.3w的.</p>
+<p>所以打算增加个 pmos 开关. 选择 mos 的原因是继电器在联通状态下自己有0.35w功耗, mos 能做到程序切断电压.</p>
+<p>不同攻略的 mos 品种不同, mos 元件元件要十个一买, 限制功率可以降低元件要求, 实测了下led亮度120的时候5w, 亮度255的时候10w. 所以让软件限制了led最大亮度, 然后2边买了同一套高端pmos. 也省了散热片和粗线.</p>
+<p>mos 管分高端和低端, 我只能选高端的(控制电源到用电器的), 这种 mos 开关没现成的只能自己做, 就是买很多原价自己做个 pcb 板.</p>
+<p>mos 管非常小, 经过了半天, 终于掌握了诀窍, 要先在焊盘上涂锡, 和焊排线一样, 等锡都融化了顺着焊盘扫一下就不会连锡了.<br>再涂点助焊膏, 就能把 mos 管贴上去了, 贴好以后上烙铁融化涂好的锡, 就好了.</p>
+<p>焊完以后要测好这个小组件的好坏, 再进行下一步, 不然焊上洞洞板再拆要花额外的精力, 这可能是以前干活的经验.<br>用二极管档测 mos 的3个脚排排列组合6种测法, 只有一个应该是0.6v, 其他都是断路的.<br>然后红d黑g充电后, 可以测到sd联通. 短路sg后sd恢复断开.<br>就算功能完成了.</p>
+<p>焊完整个 pcb 后再要测一下各个节点的联通情况, 防止虚焊和连锡.</p>
+<p>然后就可以改造程序了, 有了开屏关屏函数, 就可以不用担心上下电的顺序问题, 拔电前先”手动关机”.</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>折腾了大半个月, 从零了解单片机和电路板, 是非常开心的时间. 最让人舒服的还是自定义功能, 感恩 ai.</p>
+</div><div class="post-footer"></div><p> (本文完)</p><p> 如果你可以 <a href="/about/give-me-a-coffee.html">点击这个链接打赏我5毛</a>来鼓励我, 非常感谢.</p><p> 本文遵循 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0/deed.en">cc协议</a></p><p> 你可以在注明出处和非商用的前提下任意复制及演绎</p><div class="post-footer"></div><div class="post-nav"><a class="next" href="/2026/11/14/use-skill-and-rag-to-write-blog/">再试一次让ai帮我写博客</a></div><div id="SOHUCS"></div></div></div></div><div class="pure-u-1 pure-u-md-4-4"><div id="footer"><p>©&nbsp;<a href="/." rel="nofollow">EL PSY CONGROO. </a><a rel="nofollow" target="_blank" href="http://www.miitbeian.gov.cn/">沪ICP备16053193号-2</a></p><p>Powered by<a rel="nofollow" target="_blank" href="https://hexo.io"> Hexo.</a> | Designed by hahahaha</p></div></div></div></div><script>(function() {
+  var root = document.documentElement;
+  var switcher = document.querySelector('.theme-switcher');
+  if (!switcher) return;
+
+  var trigger = switcher.querySelector('.theme-switcher__trigger');
+  var swatch = switcher.querySelector('.theme-switcher__swatch');
+  var items = switcher.querySelectorAll('.theme-switcher__item');
+
+  function syncActive() {
+    var mode = root.getAttribute('data-skin-mode') || 'random';
+    var skin = root.getAttribute('data-skin') || 'tech';
+    items.forEach(function(item) {
+      item.classList.toggle('active', item.getAttribute('data-skin') === mode);
+    });
+    swatch.className = 'theme-switcher__swatch theme-switcher__swatch--' + (mode === 'random' ? 'random' : skin);
+  }
+
+  function setOpen(open) {
+    switcher.classList.toggle('open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+  }
+
+  trigger.addEventListener('click', function() {
+    setOpen(!switcher.classList.contains('open'));
+  });
+
+  items.forEach(function(item) {
+    item.addEventListener('click', function() {
+      var mode = item.getAttribute('data-skin');
+      var skin = mode === 'random' && window.auroraDailyRandomSkin ? window.auroraDailyRandomSkin() : mode;
+      root.setAttribute('data-skin', skin);
+      root.setAttribute('data-skin-mode', mode);
+      try { localStorage.setItem('aurora-skin', mode); } catch (e) {}
+      syncActive();
+      setOpen(false);
+    });
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!switcher.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') setOpen(false);
+  });
+
+  syncActive();
+
+  /* 多巴胺/少女皮肤: 搜索挂到顶部标题右侧, 切回其它皮肤时放回侧栏 */
+  var sidebar = document.getElementById('sidebar');
+  var headerSearch = document.querySelector('#header .header-search');
+  var searchWidget = null;
+  var searchAnchor = null;
+
+  if (sidebar) {
+    var widgets = sidebar.querySelectorAll('.widget');
+    [].forEach.call(widgets, function(w) {
+      if (w.querySelector('.search-form, #local-search-input')) w.classList.add('widget--search');
+      else if (w.querySelector('#cyReping, .epcRecentComments')) w.classList.add('widget--comments');
+      else if (w.querySelector('.tagcloud')) w.classList.add('widget--tag');
+      else if (w.querySelector('.links')) w.classList.add('widget--links');
+    });
+    searchWidget = sidebar.querySelector('.widget--search');
+    if (searchWidget) searchAnchor = searchWidget.nextElementSibling;
+  }
+
+  function layoutWidgets() {
+    if (!searchWidget || !sidebar) return;
+    var skin = root.getAttribute('data-skin') || 'tech';
+    if ((skin === 'dopamine' || skin === 'girl') && headerSearch) {
+      if (searchWidget.parentNode !== headerSearch) headerSearch.appendChild(searchWidget);
+    } else if (searchWidget.parentNode !== sidebar) {
+      sidebar.insertBefore(searchWidget, searchAnchor || sidebar.firstChild);
+    }
+  }
+
+  layoutWidgets();
+  new MutationObserver(layoutWidgets).observe(root, {
+    attributes: true,
+    attributeFilter: ['data-skin']
+  });
+})();
+</script><a class="show" id="rocket" href="#top"></a><script type="text/javascript" src="/js/totop.js?v=0.0.0" async></script><script type="text/javascript" src="https://cy-cdn.kuaizhan.com/js/??lib/jquery.js,changyan.labs.https.js?appid=cyt1bgEED" async></script><script>(function () {
+    var appid = 'cyt1bgEED';
+    var conf = 'prod_20e8d05c4d6b3ce62b89be98ae18390c';
+    var width = window.innerWidth || document.documentElement.clientWidth;
+    if (width < 960) {
+        var head = document.getElementsByTagName('head')[0]||document.head||document.documentElement;
+        var script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.charset = 'utf-8';
+        script.id = 'changyan_mobile_js';
+        script.src = 'https://cy-cdn.kuaizhan.com/upload/mobile/wap-js/changyan_mobile.js?client_id=' + appid + '&conf=' + conf;
+        head.appendChild(script);
+    } else {
+        var loadJs=function(d,a){
+        var c=document.getElementsByTagName("head")[0]||document.head||document.documentElement;
+        var b=document.createElement("script");
+        b.setAttribute("type","text/javascript");
+        b.setAttribute("charset","UTF-8");b.setAttribute("src",d);
+        if(typeof a==="function"){
+          if(window.attachEvent){
+            b.onreadystatechange=function(){
+              var e=b.readyState;
+              if(e==="loaded"||e==="complete"){
+                b.onreadystatechange=null;
+                a();
+              }
+            }
+            }else{
+              b.onload=a
+            }
+          }
+          c.appendChild(b)
+        };
+      loadJs("https://cy-cdn.kuaizhan.com/upload/changyan.js",function(){window.changyan.api.config({appid:appid,conf:conf})});
+    }
+})();
+</script><script type="text/javascript" src="/js/search.js?v=0.0.0"></script><script>var search_path = 'search.xml';
+if (search_path.length == 0) {
+   search_path = 'search.xml';
+}
+var path = '/' + search_path;
+searchFunc(path, 'local-search-input', 'local-search-result');
+</script><script type="text/javascript" src="/js/codeblock-resizer.js?v=0.0.0"></script><script type="text/javascript" src="/js/smartresize.js?v=0.0.0"></script></html>
